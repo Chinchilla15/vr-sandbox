@@ -1,0 +1,155 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* UI Overlay */
+#ui-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* Instructions Panel */
+#instructions {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  color: #ECF0F1;
+  background: rgba(44, 62, 80, 0.95);
+  padding: 20px 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(22, 160, 133, 0.2);
+  max-width: 320px;
+  pointer-events: auto;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#instructions:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.7);
+  border-color: rgba(22, 160, 133, 0.4);
+}
+
+#instructions h3 {
+  margin: 0 0 15px 0;
+  font-size: 1.3em;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #16A085;
+}
+
+.control-group {
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#instructions p {
+  margin: 8px 0;
+  font-size: 0.95em;
+  line-height: 1.6;
+  color: rgba(236, 240, 241, 0.9);
+}
+
+#instructions strong {
+  display: inline-block;
+  min-width: 130px;
+  color: #1ABC9C;
+  font-weight: 600;
+}
+
+/* Stats Display */
+#stats {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#stats p {
+  font-size: 0.9em;
+  color: rgba(236, 240, 241, 0.8);
+}
+
+#object-count {
+  color: #F39C12;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+/* Feedback Indicator */
+.feedback {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ECF0F1;
+  background: rgba(22, 160, 133, 0.98);
+  padding: 16px 32px;
+  border-radius: 30px;
+  font-size: 1em;
+  font-weight: 600;
+  pointer-events: none;
+  animation: feedbackPop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  box-shadow: 0 6px 25px rgba(22, 160, 133, 0.5);
+  letter-spacing: 0.5px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+@keyframes feedbackPop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  #instructions {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    padding: 15px 20px;
+    font-size: 0.9em;
+  }
+
+  #instructions h3 {
+    font-size: 1.1em;
+  }
+
+  #instructions strong {
+    min-width: 100px;
+  }
+}
+
+/* VR Mode adjustments */
+.a-enter-vr-button {
+  background-color: rgba(22, 160, 133, 0.9) !important;
+  border-radius: 8px !important;
+}
+
+/* Scene loading state */
+a-scene {
+  display: block;
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+}

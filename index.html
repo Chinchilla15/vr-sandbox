@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entorno de Física VR</title>
+    <meta name="description" content="Entorno interactivo de física VR con A-Frame">
+    
+    <!-- A-Frame Core -->
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <!-- Ammo.js Physics Engine -->
+    <script src="https://cdn.jsdelivr.net/gh/mozillareality/ammo.js@8bbc0ea/builds/ammo.wasm.js"></script>
+    <!-- Physics System (Ammo driver) -->
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-physics-system@v4.2.2/dist/aframe-physics-system.min.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div id="ui-overlay">
+      <div id="instructions">
+        <h3>🎮 Entorno de Física VR</h3>
+        <div class="control-group">
+          <p><strong>WASD</strong> → Mover</p>
+          <p><strong>Mouse</strong> → Mirar alrededor</p>
+          <p><strong>Clic en objeto</strong> → Agarrar</p>
+          <p><strong>Clic de nuevo</strong> → Lanzar</p>
+          <p><strong>Espacio</strong> → Crear objeto</p>
+          <p><strong>R</strong> → Reiniciar</p>
+        </div>
+        <div id="stats">
+          <p>Objetos: <span id="object-count">8</span></p>
+          <p>FPS: <span id="fps-counter">60</span></p>
+        </div>
+      </div>
+    </div>
+
+    <a-scene 
+      physics="driver: ammo; debug: false; gravity: -9.8; friction: 0.01; restitution: 0.3"
+      fog="type: linear; color: #2C3E50; near: 15; far: 35">
+      
+      <a-sky color="#2C3E50"></a-sky>
+
+      <a-plane 
+        ammo-body="type: static"
+        ammo-shape="type: box"
+        position="0 0 0" 
+        rotation="-90 0 0" 
+        width="30" 
+        height="30" 
+        color="#34495E" 
+        shadow="receive: true"
+        material="roughness: 1; metalness: 0">
+      </a-plane>
+
+      <a-entity id="grid">
+        <a-plane position="0 0.01 -5" rotation="-90 0 0" width="30" height="0.03" color="#2C3E50"></a-plane>
+        <a-plane position="0 0.01 -10" rotation="-90 0 0" width="30" height="0.03" color="#2C3E50"></a-plane>
+        <a-plane position="0 0.01 5" rotation="-90 0 0" width="30" height="0.03" color="#2C3E50"></a-plane>
+        <a-plane position="0 0.01 10" rotation="-90 0 0" width="30" height="0.03" color="#2C3E50"></a-plane>
+        <a-plane position="-5 0.01 0" rotation="-90 0 0" width="0.03" height="30" color="#2C3E50"></a-plane>
+        <a-plane position="-10 0.01 0" rotation="-90 0 0" width="0.03" height="30" color="#2C3E50"></a-plane>
+        <a-plane position="5 0.01 0" rotation="-90 0 0" width="0.03" height="30" color="#2C3E50"></a-plane>
+        <a-plane position="10 0.01 0" rotation="-90 0 0" width="0.03" height="30" color="#2C3E50"></a-plane>
+      </a-entity>
+
+      <a-box 
+        ammo-body="type: static"
+        ammo-shape="type: box"
+        position="0 2.5 -15" 
+        width="30" 
+        height="5" 
+        depth="0.5" 
+        color="#5D6D7E"
+        shadow
+        material="roughness: 1">
+      </a-box>
+      
+      <a-box 
+        ammo-body="type: static"
+        ammo-shape="type: box"
+        position="0 2.5 15" 
+        width="30" 
+        height="5" 
+        depth="0.5" 
+        color="#5D6D7E"
+        shadow
+        material="roughness: 1">
+      </a-box>
+      
+      <a-box 
+        ammo-body="type: static"
+        ammo-shape="type: box"
+        position="-15 2.5 0" 
+        width="0.5" 
+        height="5" 
+        depth="30" 
+        color="#5D6D7E"
+        shadow
+        material="roughness: 1">
+      </a-box>
+      
+      <a-box 
+        ammo-body="type: static"
+        ammo-shape="type: box"
+        position="15 2.5 0" 
+        width="0.5" 
+        height="5" 
+        depth="30" 
+        color="#5D6D7E"
+        shadow
+        material="roughness: 1">
+      </a-box>
+
+      <a-entity id="physics-objects">
+        
+        <a-box 
+          ammo-body="type: dynamic; mass: 1.5; linearDamping: 0.01; angularDamping: 0.01; emitCollisionEvents: true"
+          ammo-shape="type: box"
+          position="-3 3 -5" 
+          color="#E74C3C" 
+          shadow="cast: true; receive: true"
+          grabbable
+          class="physics-object"
+          material="roughness: 0.8; metalness: 0.1">
+        </a-box>
+        
+        <a-box 
+          ammo-body="type: dynamic; mass: 1.2; linearDamping: 0.01; angularDamping: 0.01; emitCollisionEvents: true"
+          ammo-shape="type: box"
+          position="-1.5 4 -5" 
+          color="#3498DB" 
+          shadow="cast: true; receive: true"
+          grabbable
+          class="physics-object"
+          material="roughness: 0.8; metalness: 0.1">
+        </a-box>
+        
+        <a-box 
+          ammo-body="type: dynamic; mass: 1; linearDamping: 0.01; angularDamping: 0.01; emitCollisionEvents: true"
+          ammo-shape="type: box"
+          position="0 5 -5" 
+          color="#F39C12" 
+          shadow="cast: true; receive: true"
+          grabbable
+          class="physics-object"
+          material="roughness: 0.8; metalness: 0.1">
+        </a-box>
+
+        <a-sphere 
+          ammo-body="type: dynamic; mass: 0.6; linearDamping: 0.01; angularDamping: 0.01; emitCollisionEvents: true"
+          ammo-shape="type: sphere"
+          position="1.5 6 -5" 
+          radius="0.5" 
+          color="#2ECC71" 
+          shadow="cast: true; receive: true"
+          grabbable
+          class="physics-object"
+          material="roughness: 0.6; metalness: 0.2">
+        </a-sphere>
+        
+        <a-sphere 
+          ammo-body="type: dynamic; mass: 2; linearDamping: 0.01; angularDamping: 0.01; emitCollisionEvents: true"
+          ammo-shape="type: sphere"
+          position="3 4.5 -5" 
+          radius="0.7" 
+          color="#9B59B6" 
+          shadow="cast: true; receive: true"
+          grabbable
+          class="physics-object"
+          material="roughness: 0.6; metalness: 0.2">
+        </a-sphere>
+
+        <a-cylinder 
+          ammo-body="type: dynamic; mass: 1.3; linearDamping: 0.01; angularDamping: 0.01; emitCollisionEvents: true"
+          ammo-shape="type: cylinder"
+          position="-4 3.5 -3" 
+          radius="0.4" 
+          height="1.2" 
+          color="#1ABC9C" 
+          shadow="cast: true; receive: true"
+          grabbable
+          class="physics-object"
+          material="roughness: 0.7; metalness: 0.15">
+        </a-cylinder>
+        
+        <a-cylinder 
+          ammo-body="type: dynamic; mass: 1.1; linearDamping: 0.01; angularDamping: 0.01; emitCollisionEvents: true"
+          ammo-shape="type: cylinder"
+          position="4 3.5 -3" 
+          radius="0.35" 
+          height="1.5" 
+          color="#E67E22" 
+          shadow="cast: true; receive: true"
+          grabbable
+          class="physics-object"
+          material="roughness: 0.7; metalness: 0.15">
+        </a-cylinder>
+
+        <a-box 
+          ammo-body="type: dynamic; mass: 5; linearDamping: 0.01; angularDamping: 0.01; emitCollisionEvents: true"
+          ammo-shape="type: box"
+          position="0 4 -2" 
+          width="1" 
+          height="1" 
+          depth="1"
+          color="#8E44AD" 
+          shadow="cast: true; receive: true"
+          grabbable
+          class="physics-object"
+          material="roughness: 0.9; metalness: 0.3; emissive: #8E44AD; emissiveIntensity: 0.1">
+        </a-box>
+
+        <a-box 
+          ammo-body="type: static"
+          ammo-shape="type: box"
+          position="6 1.5 -3" 
+          width="3" 
+          height="0.3" 
+          depth="3" 
+          color="#7F8C8D"
+          shadow="cast: true; receive: true"
+          material="roughness: 1; metalness: 0">
+        </a-box>
+
+        <a-box 
+          ammo-body="type: static"
+          ammo-shape="type: box"
+          position="3.5 0.75 -3" 
+          width="4" 
+          height="0.2" 
+          depth="3" 
+          rotation="0 0 -12"
+          color="#95A5A6"
+          shadow="cast: true; receive: true"
+          material="roughness: 1; metalness: 0">
+        </a-box>
+
+      </a-entity>
+
+      <a-entity 
+        id="player" 
+        position="0 1.6 8">
+        <a-camera 
+          look-controls="pointerLockEnabled: false" 
+          wasd-controls="acceleration: 20">
+          
+          <a-ring 
+            position="0 0 -1" 
+            radius-inner="0.008" 
+            radius-outer="0.012" 
+            color="#16A085"
+            opacity="0.8"
+            id="crosshair">
+          </a-ring>
+        </a-camera>
+      </a-entity>
+
+      <a-light type="ambient" color="#7F8C8D" intensity="0.4"></a-light>
+      <a-light type="directional" color="#BDC3C7" intensity="0.6" position="5 10 5" 
+               shadow="cast: true"></a-light>
+      
+      <a-light type="point" color="#16A085" intensity="0.4" position="0 2 -5" distance="8"></a-light>
+      <a-light type="point" color="#3498DB" intensity="0.25" position="-8 3 -8"></a-light>
+      <a-light type="point" color="#9B59B6" intensity="0.25" position="8 3 -8"></a-light>
+      <a-light type="point" color="#E67E22" intensity="0.2" position="0 2 5"></a-light>
+
+    </a-scene>
+
+    <script src="js/grabbable-component.js"></script>
+    <script src="js/audio-controller.js"></script>
+    <script src="js/visual-effects.js"></script>
+    <script src="js/physics-controller.js"></script>
+    <script src="js/interactions.js"></script>
+  </body>
+</html>
