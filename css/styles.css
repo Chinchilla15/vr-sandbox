@@ -27,29 +27,45 @@ body {
   top: 20px;
   left: 20px;
   color: #ECF0F1;
-  background: rgba(44, 62, 80, 0.95);
+  background: rgba(44, 62, 80, 0.92);
   padding: 20px 25px;
   border-radius: 12px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(22, 160, 133, 0.2);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6), 0 0 1px rgba(22, 160, 133, 0.4);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(22, 160, 133, 0.25);
   max-width: 320px;
   pointer-events: auto;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 #instructions:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.7);
-  border-color: rgba(22, 160, 133, 0.4);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(22, 160, 133, 0.2);
+  border-color: rgba(22, 160, 133, 0.5);
+  background: rgba(44, 62, 80, 0.95);
 }
 
 #instructions h3 {
-  margin: 0 0 15px 0;
-  font-size: 1.3em;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  color: #16A085;
+  margin: 0 0 1rem 0;
+  font-size: 1.4rem;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hint-text {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.9rem;
+  color: #ffd700;
+  text-align: center;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
 }
 
 .control-group {
@@ -97,22 +113,26 @@ body {
   left: 50%;
   transform: translateX(-50%);
   color: #ECF0F1;
-  background: rgba(22, 160, 133, 0.98);
-  padding: 16px 32px;
+  background: rgba(22, 160, 133, 0.95);
+  padding: 18px 36px;
   border-radius: 30px;
   font-size: 1em;
   font-weight: 600;
   pointer-events: none;
-  animation: feedbackPop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  box-shadow: 0 6px 25px rgba(22, 160, 133, 0.5);
+  animation: feedbackPop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  box-shadow: 0 8px 30px rgba(22, 160, 133, 0.6), 0 0 20px rgba(22, 160, 133, 0.3);
   letter-spacing: 0.5px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
 }
 
 @keyframes feedbackPop {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(20px) scale(0.8);
+    transform: translateX(-50%) translateY(30px) scale(0.7);
+  }
+  60% {
+    transform: translateX(-50%) translateY(-5px) scale(1.05);
   }
   100% {
     opacity: 1;
@@ -152,4 +172,182 @@ a-scene {
   position: relative;
   height: 100vh;
   width: 100vw;
+}
+
+/* ============================================
+   EDUCATIONAL UI COMPONENTS
+   ============================================ */
+
+/* Learning Panel - Bottom Right */
+.learning-panel {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 350px;
+  max-width: 90vw;
+  background: rgba(44, 62, 80, 0.92);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7), 0 0 1px rgba(22, 160, 133, 0.4);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(22, 160, 133, 0.25);
+  color: #ECF0F1;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: auto;
+  z-index: 1000;
+  opacity: 0.8;
+  transform: translateX(0);
+}
+
+.learning-panel:hover {
+  opacity: 1;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(22, 160, 133, 0.3);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.panel-icon {
+  font-size: 1.5em;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1.1em;
+  font-weight: 600;
+  color: #16A085;
+}
+
+.panel-content {
+  margin-bottom: 15px;
+}
+
+.concept-text {
+  font-size: 0.95em;
+  line-height: 1.5;
+  margin: 0 0 12px 0;
+  color: rgba(236, 240, 241, 0.9);
+}
+
+.challenge-box {
+  background: rgba(22, 160, 133, 0.2);
+  border-left: 3px solid #16A085;
+  padding: 12px;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+.challenge-box strong {
+  display: block;
+  color: #1ABC9C;
+  margin-bottom: 5px;
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.challenge-text {
+  margin: 0;
+  font-size: 0.9em;
+  color: rgba(236, 240, 241, 0.95);
+}
+
+.physics-data {
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.data-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+}
+
+.data-label {
+  font-size: 0.85em;
+  color: rgba(236, 240, 241, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-value {
+  font-size: 1em;
+  font-weight: 600;
+  color: #F39C12;
+}
+
+.panel-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.85em;
+  color: rgba(236, 240, 241, 0.7);
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#station-progress {
+  color: #16A085;
+  font-weight: 600;
+}
+
+/* Tutorial Hints */
+.tutorial-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(22, 160, 133, 0.95);
+  color: #ECF0F1;
+  padding: 20px 40px;
+  border-radius: 30px;
+  font-size: 1.1em;
+  font-weight: 600;
+  box-shadow: 0 8px 30px rgba(22, 160, 133, 0.6), 0 0 20px rgba(22, 160, 133, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  z-index: 2000;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  text-align: center;
+  max-width: 80vw;
+}
+
+/* Mobile Responsive for Educational UI */
+@media (max-width: 768px) {
+  .learning-panel {
+    bottom: 10px;
+    right: 10px;
+    width: calc(100vw - 20px);
+    max-width: none;
+    padding: 15px;
+  }
+  
+  .panel-title {
+    font-size: 1em;
+  }
+  
+  .concept-text {
+    font-size: 0.85em;
+  }
+  
+  .tutorial-hint {
+    font-size: 0.95em;
+    padding: 15px 30px;
+  }
 }

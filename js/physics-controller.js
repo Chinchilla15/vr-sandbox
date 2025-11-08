@@ -1,4 +1,3 @@
-
 class PhysicsController {
   constructor() {
     this.scene = null;
@@ -15,6 +14,15 @@ class PhysicsController {
       { type: 'sphere', color: '#8E44AD', mass: 0.6, radius: 0.4 }
     ];
     
+    // Object pooling system
+    this.objectPool = {
+      box: [],
+      sphere: [],
+      cylinder: []
+    };
+    this.poolSize = 10;
+    this.maxActiveObjects = 30;
+    
     this.init();
   }
 
@@ -28,8 +36,69 @@ class PhysicsController {
         this.setupKeyboardControls();
         this.updateObjectCount();
         this.startFPSCounter();
+        this.initializeObjectPool();
       }
     }, 100);
+  }
+
+  initializeObjectPool() {
+    // Pre-create pool of inactive objects for reuse
+    const container = document.getElementById('physics-objects');
+    if (!container) return;
+    
+    ['box', 'sphere', 'cylinder'].forEach(type => {
+      for (let i = 0; i < this.poolSize; i++) {
+        const template = this.objectTemplates.find(t => t.type === type) || this.objectTemplates[0];
+        const entity = this.createPhysicsObject(template);
+        
+        // Start inactive (far away and sleeping)
+        entity.setAttribute('position', '0 -100 0');
+        entity.setAttribute('visible', 'false');
+        if (entity.body) {
+          entity.body.setActivationState(0); // Force sleep
+        }
+        
+        this.objectPool[type].push({
+          entity: entity,
+          active: false
+        });
+        
+        container.appendChild(entity);
+      }
+    });
+  }
+
+  getFromPool(type) {
+    if (!this.objectPool[type]) return null;
+    
+    // Find inactive object
+    const pooled = this.objectPool[type].find(obj => !obj.active);
+    if (pooled) {
+      pooled.active = true;
+      pooled.entity.setAttribute('visible', 'true');
+      return pooled.entity;
+    }
+    
+    return null;
+  }
+
+  returnToPool(entity) {
+    const tagName = entity.tagName.toLowerCase().replace('a-', '');
+    if (!this.objectPool[tagName]) return;
+    
+    const pooled = this.objectPool[tagName].find(obj => obj.entity === entity);
+    if (pooled) {
+      pooled.active = false;
+      entity.setAttribute('visible', 'false');
+      entity.setAttribute('position', '0 -100 0');
+      
+      // Reset physics
+      if (entity.body) {
+        entity.body.setLinearVelocity(0, 0, 0);
+        entity.body.setAngularVelocity(0, 0, 0);
+        entity.body.setActivationState(0); // Sleep
+      }
+    }
   }
 
   startFPSCounter() {
@@ -74,9 +143,33 @@ class PhysicsController {
 
   spawnRandomObject() {
     if (!this.scene || !this.camera) return;
+    
+    // Check object limit
+    const activeObjects = document.querySelectorAll('.physics-object[visible="true"]').length;
+    if (activeObjects >= this.maxActiveObjects) {
+      console.warn('Max object limit reached');
+      return;
+    }
 
     const template = this.objectTemplates[Math.floor(Math.random() * this.objectTemplates.length)];
-    const entity = this.createPhysicsObject(template);
+    
+    // Try to get from pool first
+    let entity = this.getFromPool(template.type);
+    
+    // If pool exhausted, create new (should be rare)
+    if (!entity) {
+      entity = this.createPhysicsObject(template);
+      const container = document.getElementById('physics-objects');
+      container.appendChild(entity);
+    } else {
+      // Update pooled object properties
+      entity.setAttribute('color', template.color);
+      const ammoBody = entity.getAttribute('ammo-body');
+      entity.setAttribute('ammo-body', {
+        ...ammoBody,
+        mass: template.mass
+      });
+    }
     
     const cameraWorldPos = new THREE.Vector3();
     const cameraWorldDir = new THREE.Vector3();
@@ -91,13 +184,12 @@ class PhysicsController {
 
     entity.setAttribute('position', `${spawnPos.x} ${spawnPos.y} ${spawnPos.z}`);
     
-    const container = document.getElementById('physics-objects');
-    container.appendChild(entity);
-    
+    // Wait for physics to stabilize, then apply velocity
     setTimeout(() => {
       if (entity.body) {
+        entity.body.activate(true); // Wake up
         const vel = cameraWorldDir.normalize().multiplyScalar(3);
-        entity.body.velocity.set(vel.x, vel.y, vel.z);
+        entity.body.setLinearVelocity(vel.x, vel.y, vel.z);
       }
     }, 100);
     
@@ -131,9 +223,18 @@ class PhysicsController {
         entity = document.createElement('a-box');
     }
 
-    entity.setAttribute('dynamic-body', `mass: ${template.mass}; linearDamping: 0.05; angularDamping: 0.05`);
+    // Use ammo-body with optimized settings
+    entity.setAttribute('ammo-body', `
+      type: dynamic; 
+      mass: ${template.mass}; 
+      linearDamping: 0.01; 
+      angularDamping: 0.01; 
+      emitCollisionEvents: true;
+      activationState: active
+    `);
+    entity.setAttribute('ammo-shape', `type: ${template.type === 'box' ? 'box' : template.type}`);
     entity.setAttribute('color', template.color);
-    entity.setAttribute('shadow', '');
+    entity.setAttribute('shadow', 'cast: true; receive: true');
     entity.setAttribute('grabbable', '');
     entity.classList.add('physics-object');
     entity.setAttribute('material', 'roughness: 0.9; metalness: 0.1');

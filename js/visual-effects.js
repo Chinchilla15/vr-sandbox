@@ -2,6 +2,10 @@ class VisualEffectsController {
   constructor() {
     this.scene = null;
     this.initialized = false;
+    this.particlePool = [];
+    this.particlePoolSize = 30;
+    this.lastParticleTime = 0;
+    this.particleCooldown = 200; // ms between particle emissions
   }
 
   init() {
@@ -11,9 +15,91 @@ class VisualEffectsController {
         clearInterval(checkScene);
         this.enhanceMaterials();
         this.setupCollisionEffects();
+        this.initializeParticlePool();
         this.initialized = true;
       }
     }, 100);
+  }
+
+  initializeParticlePool() {
+    // Pre-create particle entities for performance
+    for (let i = 0; i < this.particlePoolSize; i++) {
+      const particle = document.createElement('a-sphere');
+      particle.setAttribute('radius', '0.05');
+      particle.setAttribute('material', 'shader: flat; transparent: true');
+      particle.setAttribute('visible', 'false');
+      this.scene.appendChild(particle);
+      this.particlePool.push({
+        entity: particle,
+        active: false
+      });
+    }
+  }
+
+  getParticleFromPool() {
+    return this.particlePool.find(p => !p.active);
+  }
+
+  emitParticles(position, color, count = 5) {
+    const now = performance.now();
+    if (now - this.lastParticleTime < this.particleCooldown) return;
+    this.lastParticleTime = now;
+    
+    for (let i = 0; i < count; i++) {
+      const pooled = this.getParticleFromPool();
+      if (!pooled) break;
+      
+      pooled.active = true;
+      const particle = pooled.entity;
+      
+      // Random direction
+      const velocity = new THREE.Vector3(
+        (Math.random() - 0.5) * 2,
+        Math.random() * 1.5 + 0.5,
+        (Math.random() - 0.5) * 2
+      );
+      
+      particle.setAttribute('position', `${position.x} ${position.y} ${position.z}`);
+      particle.setAttribute('color', color);
+      particle.setAttribute('opacity', '0.8');
+      particle.setAttribute('visible', 'true');
+      
+      // Animate particle
+      this.animateParticle(particle, velocity, pooled);
+    }
+  }
+
+  animateParticle(particle, velocity, pooled) {
+    const startTime = performance.now();
+    const lifetime = 400; // ms
+    const gravity = -0.01;
+    
+    const animate = () => {
+      const elapsed = performance.now() - startTime;
+      if (elapsed >= lifetime) {
+        particle.setAttribute('visible', 'false');
+        pooled.active = false;
+        return;
+      }
+      
+      const progress = elapsed / lifetime;
+      const pos = particle.getAttribute('position');
+      
+      // Update position with velocity and gravity
+      velocity.y += gravity;
+      particle.setAttribute('position', {
+        x: pos.x + velocity.x * 0.016,
+        y: pos.y + velocity.y * 0.016,
+        z: pos.z + velocity.z * 0.016
+      });
+      
+      // Fade out
+      particle.setAttribute('opacity', 0.8 * (1 - progress));
+      
+      requestAnimationFrame(animate);
+    };
+    
+    animate();
   }
 
   enhanceMaterials() {
@@ -23,17 +109,20 @@ class VisualEffectsController {
       const color = obj.getAttribute('color');
       const currentMaterial = obj.getAttribute('material') || {};
       
+      // Enhanced material with subtle imperfections
       obj.setAttribute('material', {
         ...currentMaterial,
         color: color,
         emissive: color,
-        emissiveIntensity: 0.05
+        emissiveIntensity: 0.08,
+        roughness: 0.85 + Math.random() * 0.15, // Slight variation
+        metalness: 0.05 + Math.random() * 0.1
       });
     });
   }
 
   setupCollisionEffects() {
-    const objects = document.querySelectorAll('[dynamic-body]');
+    const objects = document.querySelectorAll('[ammo-body]');
     objects.forEach(obj => {
       obj.addEventListener('collide', (e) => this.handleCollision(e));
     });
@@ -48,6 +137,16 @@ class VisualEffectsController {
     
     if (speed > 2) {
       this.flashObject(event.target);
+      
+      // Emit particles on strong impacts
+      if (speed > 4 && event.target.object3D) {
+        const pos = new THREE.Vector3();
+        event.target.object3D.getWorldPosition(pos);
+        const color = event.target.getAttribute('color') || '#FFFFFF';
+        
+        const particleCount = Math.min(Math.floor(speed / 2), 8);
+        this.emitParticles(pos, color, particleCount);
+      }
     }
   }
 
@@ -60,16 +159,16 @@ class VisualEffectsController {
     obj.setAttribute('material', {
       ...material,
       emissive: '#FFFFFF',
-      emissiveIntensity: 0.6
+      emissiveIntensity: 0.8
     });
     
     setTimeout(() => {
       obj.setAttribute('material', {
         ...material,
         emissive: color,
-        emissiveIntensity: 0.05
+        emissiveIntensity: 0.08
       });
-    }, 80);
+    }, 100);
   }
 
   createGrabEffect(obj) {
@@ -116,24 +215,19 @@ class VisualEffectsController {
   createMotionTrail(obj) {
     if (!obj || !obj.object3D) return;
     
-    for (let i = 0; i < 5; i++) {
+    const trailLength = 3;
+    const interval = 40;
+    
+    for (let i = 0; i < trailLength; i++) {
       setTimeout(() => {
         if (!obj.object3D) return;
         
-        const ghost = obj.cloneNode(false);
         const pos = obj.object3D.position.clone();
+        const color = obj.getAttribute('color');
         
-        ghost.setAttribute('position', `${pos.x} ${pos.y} ${pos.z}`);
-        ghost.setAttribute('opacity', '0.3');
-        ghost.setAttribute('material', 'transparent: true');
-        ghost.removeAttribute('dynamic-body');
-        ghost.removeAttribute('grabbable');
-        ghost.classList.remove('physics-object');
-        
-        this.scene.appendChild(ghost);
-        
-        setTimeout(() => ghost.remove(), 150);
-      }, i * 30);
+        // Use particle system instead of cloning
+        this.emitParticles(pos, color, 2);
+      }, i * interval);
     }
   }
 }

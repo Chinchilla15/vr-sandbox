@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entorno de Física VR</title>
-    <meta name="description" content="Entorno interactivo de física VR con A-Frame">
+    <title>Laboratorio de Física VR - Aprendizaje Interactivo</title>
+    <meta name="description" content="Descubre conceptos fundamentales de física a través de experimentos VR prácticos. Explora masa, gravedad, fricción y momentum en un entorno de aprendizaje interactivo.">
     
     <!-- A-Frame Core -->
     <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
@@ -19,7 +19,7 @@
   <body>
     <div id="ui-overlay">
       <div id="instructions">
-        <h3>🎮 Entorno de Física VR</h3>
+        <h3>🔬 Laboratorio de Física VR</h3>
         <div class="control-group">
           <p><strong>WASD</strong> → Mover</p>
           <p><strong>Mouse</strong> → Mirar alrededor</p>
@@ -31,6 +31,9 @@
         <div id="stats">
           <p>Objetos: <span id="object-count">8</span></p>
           <p>FPS: <span id="fps-counter">60</span></p>
+        </div>
+        <div class="hint-text">
+          💡 Busca plataformas brillantes para descubrir conceptos físicos
         </div>
       </div>
     </div>
@@ -50,7 +53,7 @@
         height="30" 
         color="#34495E" 
         shadow="receive: true"
-        material="roughness: 1; metalness: 0">
+        material="roughness: 0.95; metalness: 0.05; color: #34495E">
       </a-plane>
 
       <a-entity id="grid">
@@ -236,11 +239,25 @@
           material="roughness: 1; metalness: 0">
         </a-box>
 
+        <!-- Ramp for sliding experiments -->
+        <a-entity 
+          position="-6 0 -6"
+          ramp="width: 2.5; length: 3.5; height: 1.5; friction: 0.3; color: #7F8C8D">
+        </a-entity>
+
+        <!-- See-saw for balance demonstrations -->
+        <a-entity 
+          position="6 0 -6"
+          seesaw="plankLength: 3.5; plankWidth: 0.8; color: #E67E22">
+        </a-entity>
+
       </a-entity>
 
       <a-entity 
         id="player" 
-        position="0 1.6 8">
+        position="0 1.6 8"
+        ammo-body="type: kinematic; mass: 0"
+        ammo-shape="type: sphere; fit: manual; sphereRadius: 0.5; offset: 0 -0.9 0">
         <a-camera 
           look-controls="pointerLockEnabled: false" 
           wasd-controls="acceleration: 20">
@@ -256,21 +273,25 @@
         </a-camera>
       </a-entity>
 
-      <a-light type="ambient" color="#7F8C8D" intensity="0.4"></a-light>
-      <a-light type="directional" color="#BDC3C7" intensity="0.6" position="5 10 5" 
-               shadow="cast: true"></a-light>
+      <a-light type="ambient" color="#7F8C8D" intensity="0.5"></a-light>
+      <a-light type="hemisphere" color="#BDC3C7" groundColor="#34495E" intensity="0.4"></a-light>
+      <a-light type="directional" color="#ECF0F1" intensity="0.5" position="5 10 5" 
+               shadow="cast: true; type: pcf; mapSize: 2048">
+      </a-light>
       
-      <a-light type="point" color="#16A085" intensity="0.4" position="0 2 -5" distance="8"></a-light>
-      <a-light type="point" color="#3498DB" intensity="0.25" position="-8 3 -8"></a-light>
-      <a-light type="point" color="#9B59B6" intensity="0.25" position="8 3 -8"></a-light>
-      <a-light type="point" color="#E67E22" intensity="0.2" position="0 2 5"></a-light>
+      <a-light type="point" color="#16A085" intensity="0.3" position="0 2 -5" distance="10" decay="2"></a-light>
+      <a-light type="point" color="#3498DB" intensity="0.2" position="-8 3 -8" distance="8" decay="2"></a-light>
+      <a-light type="point" color="#9B59B6" intensity="0.2" position="8 3 -8" distance="8" decay="2"></a-light>
+      <a-light type="point" color="#E67E22" intensity="0.15" position="0 2 5" distance="8" decay="2"></a-light>
 
     </a-scene>
 
     <script src="js/grabbable-component.js"></script>
+    <script src="js/interactive-objects.js"></script>
     <script src="js/audio-controller.js"></script>
     <script src="js/visual-effects.js"></script>
     <script src="js/physics-controller.js"></script>
     <script src="js/interactions.js"></script>
+    <script src="js/education-controller.js"></script>
   </body>
 </html>

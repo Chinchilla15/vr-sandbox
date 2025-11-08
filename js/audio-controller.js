@@ -38,10 +38,27 @@ class AudioController {
       if (scene && scene.hasLoaded) {
         clearInterval(checkScene);
         
-        const objects = document.querySelectorAll('[dynamic-body]');
+        // Listen to all ammo-body objects
+        const objects = document.querySelectorAll('[ammo-body]');
         objects.forEach(obj => {
           obj.addEventListener('collide', (e) => this.handleCollision(e));
         });
+        
+        // Use MutationObserver to handle dynamically added objects
+        const observer = new MutationObserver((mutations) => {
+          mutations.forEach((mutation) => {
+            mutation.addedNodes.forEach((node) => {
+              if (node.nodeType === 1 && node.hasAttribute('ammo-body')) {
+                node.addEventListener('collide', (e) => this.handleCollision(e));
+              }
+            });
+          });
+        });
+        
+        const container = document.getElementById('physics-objects');
+        if (container) {
+          observer.observe(container, { childList: true, subtree: true });
+        }
       }
     }, 100);
   }
